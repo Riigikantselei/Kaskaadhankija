@@ -126,6 +126,7 @@ export default async function PartnerOrderDetail({ params }: { params: Promise<{
                   <th className="kh-th">Toimumine</th>
                   <th className="kh-th">Asukoht</th>
                   <th className="kh-th">{HIND.osalejateArv}</th>
+                  <th className="kh-th">{HIND.minOsalejaid}</th>
                   <th className="kh-th">Keel</th>
                   <th className="kh-th">Olek</th>
                   <th className="kh-th">Hind osaleja kohta</th>
@@ -165,6 +166,7 @@ export default async function PartnerOrderDetail({ params }: { params: Promise<{
                         {placeText(training.county, training.locationText)}
                       </td>
                       <td className="kh-td tabular-nums">{training.participantCount}</td>
+                      <td className="kh-td tabular-nums">{training.minParticipantCount ?? '—'}</td>
                       <td className="kh-td text-[13px] whitespace-nowrap">
                         {LANGUAGE_LABELS[training.language as 'et' | 'ru' | 'en'] ??
                           training.language}
@@ -185,7 +187,7 @@ export default async function PartnerOrderDetail({ params }: { params: Promise<{
               </tbody>
               <tfoot>
                 <tr>
-                  <td className="kh-td font-semibold" colSpan={8}>
+                  <td className="kh-td font-semibold" colSpan={9}>
                     Hinnanguline kogumaksumus tellimuse väljastamisel
                   </td>
                   <td className="kh-td font-bold whitespace-nowrap tabular-nums">
@@ -194,7 +196,7 @@ export default async function PartnerOrderDetail({ params }: { params: Promise<{
                 </tr>
                 {anyOff && (
                   <tr>
-                    <td className="kh-td font-semibold" colSpan={8}>
+                    <td className="kh-td font-semibold" colSpan={9}>
                       Kehtivate koolituste maksumus
                     </td>
                     <td className="kh-td font-bold whitespace-nowrap tabular-nums">

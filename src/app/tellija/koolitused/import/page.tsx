@@ -129,6 +129,7 @@ export default async function TrainingsImportPage({
                 ['asukoht', false, 'täpsem asukoht või platvorm'],
                 ['sihtruhm', true, Object.values(TARGET_GROUPS).join(', ')],
                 ['osalejate_arv', true, 'oodatav (optimaalne) osalejate arv, 1–2000; klastri real kogu klastri osalejate arv'],
+                ['min_osalejate_arv', false, 'vähim osalejate arv, millega koolitus on kavandatud; tühi = 20 (või osalejate_arv, kui see on väiksem); ei saa olla suurem kui osalejate_arv, klastri real rühma kohta'],
                 ['ruhma_suurus, ruhmi', false, 'ainult klastri real: rühma suurus (kuni hankeosa rühma ülempiir) ja/või rühmade arv (1–99); üks piisab, viimane rühm kannab jäägi'],
                 ['keel', true, 'et, ru, en'],
                 ['hinnanguline_maksumus', false, 'tellija sisemine hinnang (€); partnerid seda ei näe — nende hind tuleb raamlepingust'],

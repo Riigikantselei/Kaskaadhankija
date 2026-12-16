@@ -65,6 +65,7 @@ export default async function TrainingsPage({
       locationText: trainings.locationText,
       targetGroup: trainings.targetGroup,
       participantCount: trainings.participantCount,
+      minParticipantCount: trainings.minParticipantCount,
       language: trainings.language,
       estimatedValueEur: trainings.estimatedValueEur,
       status: trainings.status,
@@ -195,6 +196,7 @@ export default async function TrainingsPage({
                 <th className="kh-th">Koht</th>
                 <th className="kh-th">Sihtrühm</th>
                 <th className="kh-th">{HIND.osalejateArv}</th>
+                <th className="kh-th">{HIND.minOsalejaid}</th>
                 <th className="kh-th">Keel</th>
                 <th className="kh-th">{HIND.tellijaHinnang}</th>
                 <th className="kh-th">Olek</th>
@@ -208,7 +210,7 @@ export default async function TrainingsPage({
                   {(index === 0 || monthKey(filtered[index - 1]!.eventDate) !== monthKey(row.eventDate)) && (
                     <tr>
                       <td
-                        colSpan={13}
+                        colSpan={14}
                         className="kh-td bg-[var(--color-surface-alt)] text-[12px] font-semibold uppercase tracking-wide text-[var(--color-muted)]"
                       >
                         {formatMonthLabel(row.eventDate)}
@@ -218,7 +220,7 @@ export default async function TrainingsPage({
                   {/* [L-28] a cluster's groups sit under one header row */}
                   {row.clusterCode && (index === 0 || filtered[index - 1]!.clusterCode !== row.clusterCode) && (
                     <tr data-testid="cluster-header">
-                      <td colSpan={13} className="kh-td text-[12.5px] font-semibold">
+                      <td colSpan={14} className="kh-td text-[12.5px] font-semibold">
                         Klaster {row.clusterCode} · {row.title} · {formatPeriod(row.eventDate, row.eventEnd)} ·{' '}
                         {describeGroups(
                           filtered
@@ -244,6 +246,7 @@ export default async function TrainingsPage({
                     {TARGET_GROUPS[row.targetGroup]}
                   </td>
                   <td className="kh-td tabular-nums">{row.participantCount}</td>
+                  <td className="kh-td tabular-nums">{row.minParticipantCount}</td>
                   <td className="kh-td text-[13px] whitespace-nowrap">
                     {LANGUAGE_LABELS[row.language]}
                   </td>

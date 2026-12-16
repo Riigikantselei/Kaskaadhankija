@@ -586,7 +586,7 @@ export const SECTIONS: readonly Section[] = [
       {
         kind: 'para',
         text:
-          `Vooru avades näete tabelit **„Vooru koolitused“**: koodi, nimetuse, toimumisaja, asukoha, veeru „${HIND.osalejateArv}“, keele ja veeru „${HIND.hindOodatavaArvuga}“. Märkige linnukesega need, mida olete valmis läbi viima.`,
+          `Vooru avades näete tabelit **„Vooru koolitused“**: koodi, nimetuse, toimumisaja, asukoha, veerud „${HIND.osalejateArv}“ ja „${HIND.minOsalejaid}“ (vaikimisi 20), keele ja veeru „${HIND.hindOodatavaArvuga}“. Märkige linnukesega need, mida olete valmis läbi viima.`,
       },
       {
         kind: 'para',

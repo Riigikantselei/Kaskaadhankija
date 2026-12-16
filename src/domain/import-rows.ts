@@ -15,6 +15,7 @@
 import { COUNTIES, LANGUAGE_LABELS, WORKSHOP_TYPE_LABELS, type County, type OrderLanguage, type WorkshopType } from './statuses';
 import { TARGET_GROUPS, type TargetGroup } from './round-statuses';
 import { locationWithTown, townOf } from './places';
+import { defaultMinParticipants } from './pricing';
 import {
   CLUSTER_CODE_RE,
   GROUP_CODE_RE,
@@ -272,6 +273,11 @@ export interface TrainingRow {
   targetGroup: TargetGroup;
   /** max participants of the training — of the whole cluster on a cluster row */
   participantCount: number;
+  /**
+   * the fewest participants planned for — information only. Defaults to
+   * 20, or participantCount when that is smaller; per group on a cluster row.
+   */
+  minParticipantCount: number;
   language: OrderLanguage;
   estimatedValueEur: number;
   notes: string;
@@ -313,6 +319,8 @@ export const TRAINING_OPTIONAL_COLUMNS = [
   'periood_lopp',
   'ruhma_suurus',
   'ruhmi',
+  // the fewest participants planned for; empty = 20, or osalejate_arv when smaller
+  'min_osalejate_arv',
 ] as const;
 
 export interface TrainingImportContext {
@@ -528,6 +536,26 @@ export function parseTrainingRows(
       }
     }
 
+    /* --- the fewest participants planned for: per group on a cluster row --- */
+    const rawMin = (cells.min_osalejate_arv ?? '').trim();
+    const maxForMin = isCluster ? groupSize : participantCount;
+    let minParticipantCount: number | null = null;
+    if (rawMin) {
+      const min = take('min_osalejate_arv', parseInteger(rawMin, 'min osalejate arv', 1, 2000));
+      if (min !== null && maxForMin !== null && min > maxForMin) {
+        errors.push({
+          field: 'min_osalejate_arv',
+          message: isCluster
+            ? `min osalejate arv ${min} on suurem kui rühma suurus ${maxForMin}`
+            : `min osalejate arv ${min} on suurem kui oodatav osalejate arv ${maxForMin}`,
+        });
+      } else {
+        minParticipantCount = min;
+      }
+    } else if (maxForMin !== null) {
+      minParticipantCount = defaultMinParticipants(maxForMin);
+    }
+
     if (context.todayIso) {
       if (isCluster && eventEnd && eventEnd < context.todayIso) {
         warnings.push({ field: 'periood_lopp', message: 'periood on minevikus' });
@@ -558,6 +586,7 @@ export function parseTrainingRows(
       county !== null &&
       targetGroup !== null &&
       participantCount !== null &&
+      minParticipantCount !== null &&
       language !== null &&
       estimatedValueEur !== null &&
       locationText !== null &&
@@ -576,6 +605,7 @@ export function parseTrainingRows(
         locationText,
         targetGroup,
         participantCount,
+        minParticipantCount,
         language,
         estimatedValueEur,
         notes,
@@ -634,6 +664,8 @@ export function expandTrainingRows(
           clusterCode: value.code,
           groupIndex: index,
           participantCount: sizes[position] ?? value.groupSize!,
+          // a smaller last group never gets a min above its own size
+          minParticipantCount: Math.min(value.minParticipantCount, sizes[position] ?? value.groupSize!),
           estimatedValueEur: estimates[position] ?? 0,
         },
       });

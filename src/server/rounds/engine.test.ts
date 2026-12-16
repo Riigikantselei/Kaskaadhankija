@@ -859,6 +859,8 @@ describe('[T-05][D-07] issuing orders — suspended machinery [L-25]', () => {
     expect(doc.buyerConfirmedAt).toBeTruthy();
     expect(doc.trainings.length).toBeGreaterThan(0);
     expect(doc.totalEur).toBeGreaterThan(0);
+    // the min participants is frozen with each training: 20, or the expected count when smaller
+    expect(doc.trainings.every((t) => t.minParticipantCount === Math.min(20, t.participantCount))).toBe(true);
   });
 
   it('points each order at the confirmation that binds the partner', () => {
