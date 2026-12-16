@@ -141,6 +141,7 @@ describe('parseTrainingRows', () => {
       locationText: 'Koolitaja ruumid',
       targetGroup: 'kov',
       participantCount: 25,
+      minParticipantCount: 20,
       language: 'et',
       estimatedValueEur: 1200,
       notes: '',
@@ -232,6 +233,20 @@ describe('parseTrainingRows', () => {
     const { rows } = parseTrainings([trainingRow({ asukoht: '', markused: '', lopp_kuupaev: '' })]);
     expect(rows[0].errors).toEqual([]);
     expect(rows[0].value).toMatchObject({ locationText: '', notes: '', eventEnd: null });
+  });
+
+  it('takes 20 as the min participants, or the expected count when smaller, and refuses a min above it', () => {
+    expect(parseTrainings([trainingRow({ osalejate_arv: '28' })]).rows[0].value).toMatchObject({ minParticipantCount: 20 });
+    expect(parseTrainings([trainingRow({ osalejate_arv: '15' })]).rows[0].value).toMatchObject({ minParticipantCount: 15 });
+    expect(
+      parseTrainings([trainingRow({ osalejate_arv: '28', min_osalejate_arv: '12' })]).rows[0].value,
+    ).toMatchObject({ minParticipantCount: 12 });
+    const above = parseTrainings([trainingRow({ osalejate_arv: '20', min_osalejate_arv: '25' })]).rows[0];
+    expect(above.value).toBeNull();
+    expect(above.errors[0]).toMatchObject({ field: 'min_osalejate_arv' });
+    expect(above.errors[0].message).toContain('suurem kui oodatav osalejate arv 20');
+    const word = parseTrainings([trainingRow({ min_osalejate_arv: 'kakskümmend' })]).rows[0];
+    expect(word.errors[0]).toMatchObject({ field: 'min_osalejate_arv' });
   });
 
   it('accepts diacritic-free and differently cased headers', () => {
@@ -511,6 +526,16 @@ describe('[L-28] klastri rida', () => {
     expect(groups.every((r) => r.rowNumber === 2 && r.value!.dateKind === 'period')).toBe(true);
     expect(groups.reduce((sum, r) => sum + r.value!.estimatedValueEur, 0)).toBe(20000);
     expect(expanded[10].value).toMatchObject({ code: 'KK-2026-102', dateKind: 'fixed' });
+  });
+
+  it('gives each group the min participants, never above the group’s own size', () => {
+    const byDefault = expandTrainingRows(parseTrainings([clusterRow({ osalejate_arv: '480' })]).rows);
+    expect(byDefault.map((r) => r.value!.minParticipantCount)).toEqual(Array(10).fill(20));
+    const written = expandTrainingRows(parseTrainings([clusterRow({ osalejate_arv: '480', min_osalejate_arv: '40' })]).rows);
+    expect(written.map((r) => r.value!.minParticipantCount)).toEqual([...Array(9).fill(40), 30]);
+    const above = parseTrainings([clusterRow({ min_osalejate_arv: '60' })]).rows[0];
+    expect(above.value).toBeNull();
+    expect(above.errors[0].message).toContain('suurem kui rühma suurus 50');
   });
 
   it('expands onto the group numbers it is told to — an existing cluster’s free groups', () => {

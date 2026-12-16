@@ -312,6 +312,7 @@ export function applyTrainingRows(ctx: Ctx, rows: StoredRow[], batchId: string):
       locationText: row.value.locationText,
       targetGroup: row.value.targetGroup,
       participantCount: row.value.participantCount,
+      minParticipantCount: row.value.minParticipantCount,
       language: row.value.language,
       estimatedValueEur: row.value.estimatedValueEur,
       notes: row.value.notes,

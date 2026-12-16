@@ -47,6 +47,8 @@ export interface MarkingTraining {
   locationText: string;
   targetGroup: string;
   participants: number;
+  /** the fewest participants planned for — information only */
+  minParticipants: number;
   language: string;
   /** max participants × this partner's price per participant [T-08] */
   maxPriceText: string;
@@ -406,6 +408,7 @@ export function MarkingForm({
                 <th className="kh-th">Toimumine</th>
                 <th className="kh-th">Asukoht</th>
                 <th className="kh-th">{HIND.osalejateArv}</th>
+                <th className="kh-th">{HIND.minOsalejaid}</th>
                 <th className="kh-th">Keel</th>
                 <th className="kh-th">{HIND.hindOodatavaArvuga}</th>
                 {dynamic && <th className="kh-th">Olek</th>}
@@ -477,6 +480,7 @@ export function MarkingForm({
                       )}
                     </td>
                     <td className="kh-td tabular-nums">{training.participants}</td>
+                    <td className="kh-td tabular-nums">{training.minParticipants}</td>
                     <td className="kh-td text-[13px] whitespace-nowrap">{training.language}</td>
                     <td className="kh-td whitespace-nowrap tabular-nums">{training.maxPriceText}</td>
                     {dynamic && (

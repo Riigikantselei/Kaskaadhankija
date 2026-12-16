@@ -7,6 +7,7 @@
 
 import { nominalGroupSize, totalParticipants, type DateKind } from '@/domain/clusters';
 import { formatIsoDay } from '@/domain/format';
+import { defaultMinParticipants } from '@/domain/pricing';
 import { TRAINING_COLUMNS, TRAINING_OPTIONAL_COLUMNS } from '@/domain/import-rows';
 import { CAP_OPTIONS_SHEET_WORDS, VISIBILITY_SHEET_WORDS } from '@/domain/round-definition';
 import { TARGET_GROUPS, type CapOptions, type TargetGroup } from '@/domain/round-statuses';
@@ -29,6 +30,8 @@ export interface TemplateTraining {
   locationText: string;
   targetGroup: TargetGroup;
   participantCount: number;
+  /** absent → the default for the participant count */
+  minParticipantCount?: number;
   language: string;
   estimatedValueEur: number;
   notes: string;
@@ -75,6 +78,8 @@ export function templateRowsFor(available: readonly TemplateTraining[], lotCode:
       osalejate_arv: String(groups ? totalParticipants(likes) : t.participantCount),
       ruhma_suurus: groups ? String(nominalGroupSize(likes)) : '',
       ruhmi: groups ? String(groups.length) : '',
+      // a cluster's min is per group; its first group is never the smaller last one
+      min_osalejate_arv: String(t.minParticipantCount ?? defaultMinParticipants(groups ? nominalGroupSize(likes) : t.participantCount)),
       keel: t.language,
       hinnanguline_maksumus: estimate > 0 ? String(Math.round(estimate * 100) / 100) : '',
       markused: t.notes,
@@ -97,6 +102,7 @@ export const ROUND_TRAINING_HEADERS = [
   'asukoht',
   'sihtruhm',
   'osalejate_arv',
+  'min_osalejate_arv',
   'ruhma_suurus',
   'ruhmi',
   'keel',
@@ -185,6 +191,7 @@ export async function buildRoundTemplate(input: RoundTemplateInput): Promise<Buf
       { 'Leht / veerg': 'Koolitused · kellaaeg', Tähendus: 'Vabatahtlik: töötoa kellaaeg, kui see on ette teada — nt 10:00 või 10:00–13:00. Tühi = kellaaeg lepitakse kokku täitjaga. Partner näeb seda kuupäeva kõrval („29.10.2026 kell 10:00–13:00“). Klastri real jäta tühjaks.' },
       { 'Leht / veerg': 'Koolitused · periood_algus, periood_lopp', Tähendus: 'Ainult klastri real (KL-kood): periood, mille jooksul rühmad toimuvad, nt 01.10.2026 ja 31.12.2026. Toimumisajad rühmade kaupa lepitakse kokku pärast jaotust.' },
       { 'Leht / veerg': 'Koolitused · osalejate_arv', Tähendus: 'Oodatav (optimaalne) osalejate arv — mitte ülempiir. Partner näeb „Oodatav osalejate arv“ ja hinda oodatava osalejate arvu korral = see × tema hind osaleja kohta. Klastri real on see kogu klastri osalejate arv (nt 500).' },
+      { 'Leht / veerg': 'Koolitused · min_osalejate_arv', Tähendus: 'Vabatahtlik: vähim osalejate arv, millega koolitus on kavandatud. Tühi = 20 (või oodatav osalejate arv, kui see on väiksem). Ei saa olla suurem kui osalejate_arv; klastri real käib rühma kohta. Teave partnerile ja tellimusel — hinda ega jaotust see ei muuda.' },
       { 'Leht / veerg': 'Koolitused · ruhma_suurus, ruhmi', Tähendus: 'Ainult klastri real: rühma suurus (kuni hankeosa rühma ülempiir) ja/või rühmade arv (1–99). Üks neist piisab — teine arvutatakse; viimane rühm kannab jäägi. Klaster loob rakenduses ruhmi rühma, mida partnerid kinnitavad arvuna („võtan kuni 6 rühma“) ja mis jaotatakse klastri kaupa.' },
       { 'Leht / veerg': 'Koolitused · (vooru liik)', Tähendus: 'Ühe mustandi read on ühte liiki: kas kindla kuupäevaga koolitused või klastrid, mitte mõlemad [V-09]. Olemasoleva klastri rida tähistab tema vabu rühmi; rühmade arvu faili kaudu ei muudeta.' },
       { 'Leht / veerg': 'Koolitused · maakond', Tähendus: 'Maakond (Harju maakond, Harjumaa) või linn (Tallinn, Tartu, Pärnu …) või Veebipõhine. Linn kuvatakse partnerile nii, nagu märgitud; maakond tuletatakse linnast. Linna nimi tähendab linna, maakonna jaoks kirjuta „Pärnu maakond“ või „Pärnumaa“.' },

@@ -1752,6 +1752,7 @@ export function issueOrders(ctx: Ctx, roundId: string): { orderIds: string[] } {
         county: row.county,
         locationText: row.locationText,
         participantCount: row.participantCount,
+        minParticipantCount: row.minParticipantCount,
         language: row.language,
         unitPriceEur: membership.unitPriceEur,
       })),

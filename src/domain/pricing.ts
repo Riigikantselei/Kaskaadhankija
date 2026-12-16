@@ -26,10 +26,22 @@ import { formatEurCents } from './format';
 export const HIND = {
   osalejaKohta: 'Hind osaleja kohta',
   osalejateArv: 'Oodatav osalejate arv',
+  minOsalejaid: 'Min osalejate arv',
   hindOodatavaArvuga: 'Hind oodatava osalejate arvu korral',
   hindKokku: 'Hind kokku oodatava osalejate arvu korral',
   tellijaHinnang: 'Tellija hinnang',
 } as const;
+
+/**
+ * The fewest participants a training is planned for. Information only: it
+ * changes no price, allocation or cap. Without a value of its own a training
+ * takes 20, or its expected count when that is smaller.
+ */
+export const DEFAULT_MIN_PARTICIPANTS = 20;
+
+export function defaultMinParticipants(expectedParticipants: number): number {
+  return Math.min(DEFAULT_MIN_PARTICIPANTS, expectedParticipants);
+}
 
 /** Round to cents, so 3 × 60,50 does not accumulate float noise into frozen JSON. */
 function cents(amount: number): number {

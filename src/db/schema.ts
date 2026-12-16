@@ -306,6 +306,8 @@ export const trainings = sqliteTable(
     /** the programme's "vertikaal" */
     targetGroup: text('target_group').$type<TargetGroup>().notNull(),
     participantCount: integer('participant_count').notNull(),
+    /** the fewest participants planned for — information only, never above participantCount */
+    minParticipantCount: integer('min_participant_count').notNull().default(20),
     language: text().$type<OrderLanguage>().notNull(),
     estimatedValueEur: real('estimated_value_eur').notNull().default(0),
     notes: text().notNull().default(''),
@@ -599,6 +601,8 @@ export interface OrderDocument {
     county: string;
     locationText: string;
     participantCount: number;
+    /** absent on orders frozen before the field existed */
+    minParticipantCount?: number;
     language: string;
     unitPriceEur: number;
   }>;

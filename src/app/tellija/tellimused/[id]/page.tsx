@@ -105,6 +105,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
                   <th className="kh-th">Toimumine</th>
                   <th className="kh-th">Asukoht</th>
                   <th className="kh-th">{HIND.osalejateArv}</th>
+                  <th className="kh-th">{HIND.minOsalejaid}</th>
                   <th className="kh-th">Keel</th>
                   <th className="kh-th">Hind osaleja kohta</th>
                 </tr>
@@ -141,6 +142,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
                         {placeText(training.county, training.locationText)}
                       </td>
                       <td className="kh-td tabular-nums">{training.participantCount}</td>
+                      <td className="kh-td tabular-nums">{training.minParticipantCount ?? '—'}</td>
                       <td className="kh-td text-[13px] whitespace-nowrap">
                         {LANGUAGE_LABELS[training.language as 'et' | 'ru' | 'en'] ?? training.language}
                       </td>
@@ -153,7 +155,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               </tbody>
               <tfoot>
                 <tr>
-                  <td className="kh-td font-semibold" colSpan={7}>
+                  <td className="kh-td font-semibold" colSpan={8}>
                     Hinnanguline kogumaksumus
                   </td>
                   <td className="kh-td font-bold whitespace-nowrap tabular-nums">

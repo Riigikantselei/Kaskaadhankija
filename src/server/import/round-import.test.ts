@@ -197,6 +197,7 @@ describe('[V-09][L-28] a cluster round from a workbook', () => {
       osalejate_arv: '500',
       ruhma_suurus: '50',
       ruhmi: '10',
+      min_osalejate_arv: '20',
       hinnanguline_maksumus: '20000',
     });
 
